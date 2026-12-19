@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineCalc</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="home-screen" class="screen">
+    <header class="site-header">
+      <div class="container header-top">
+        <div class="brand-block">
+          <h1 class="brand"><span class="brand-dot" aria-hidden="true"></span>Mine<span class="brand-accent">Calc</span></h1>
+          <p class="tagline">Step-by-step mining calculations</p>
+        </div>
+        <a class="header-link" href="tests.html">Tests</a>
+      </div>
+    </header>
+
+    <main class="container home-main">
+      <div class="search-wrap">
+        <label class="sr-only" for="search-input">Search calculators</label>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search name, course, or formula…"
+          autocomplete="off"
+        >
+      </div>
+
+      <div id="filter-chips" class="chip-row" role="tablist" aria-label="Filter calculators"></div>
+
+      <div id="calculator-list" class="catalog"></div>
+    </main>
+
+    <footer class="site-footer container">
+      <p>MineCalc is a study aid. Verify formulas against your course notes.</p>
+    </footer>
+  </div>
+
+  <div id="calculator-screen" class="screen screen-calculator" hidden>
+    <header class="site-header calc-header">
+      <div class="container calc-header-inner">
+        <button id="back-btn" type="button" class="icon-btn" aria-label="Back to calculators">
+          <span aria-hidden="true">←</span>
+        </button>
+        <div class="calc-header-text">
+          <h2 id="calc-title" class="calc-title"></h2>
+          <div id="calc-badges" class="badge-row"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container calc-main">
+      <section class="card" aria-label="Inputs">
+        <h3 class="card-heading">Inputs</h3>
+        <form id="calc-form" novalidate></form>
+        <div id="form-error" class="form-error" role="alert" hidden></div>
+      </section>
+
+      <section id="result-area" class="result-area" aria-live="polite" hidden>
+        <div class="card worked-card">
+          <h3 class="card-heading">Worked solution</h3>
+          <ol id="worked-steps" class="worked-steps"></ol>
+        </div>
+
+        <div id="final-card" class="card final-card" aria-label="Final answer">
+          <div id="final-label" class="final-label"></div>
+          <div id="final-value" class="final-value"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer container calc-footer">
+      <p>MineCalc is a study aid. Verify formulas against your course notes.</p>
+    </footer>
+
+    <nav class="sticky-bar" aria-label="Calculator actions">
+      <div class="container sticky-bar-inner">
+        <button id="example-btn" type="button" class="btn btn-primary">Load example</button>
+        <button id="clear-btn" type="button" class="btn">Clear</button>
+        <button id="copy-btn" type="button" class="btn" disabled>Copy working</button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>Copied</div>
+
+  <script src="calculators.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

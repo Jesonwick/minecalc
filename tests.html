@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineCalc — Tests</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <h1 class="brand">MineCalc Tests</h1>
+      <a class="header-link" href="index.html">Back to app</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div id="test-coverage" class="test-summary"></div>
+      <div id="test-summary" class="test-summary">Running tests…</div>
+      <ul id="test-results" class="test-list"></ul>
+    </section>
+  </main>
+
+  <script src="calculators.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const coverageEl = document.getElementById("test-coverage");
+      const summaryEl = document.getElementById("test-summary");
+      const listEl = document.getElementById("test-results");
+      const calculators = Array.isArray(window.CALCULATORS) ? window.CALCULATORS : [];
+
+      function round2(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      let passed = 0;
+      let failed = 0;
+      let testsRun = 0;
+
+      calculators.forEach(function (calc) {
+        testsRun += 1;
+        const item = document.createElement("li");
+        item.className = "test-item";
+
+        const header = document.createElement("div");
+        header.className = "test-item-header";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "test-name";
+        nameEl.textContent = calc.name;
+
+        const badge = document.createElement("span");
+        badge.className = "test-badge";
+
+        const detail = document.createElement("div");
+        detail.className = "test-detail";
+
+        try {
+          const steps = calc.solve(calc.example.inputs);
+          if (!Array.isArray(steps) || steps.length === 0) {
+            throw new Error("solve() returned no steps.");
+          }
+
+          const finalStep = steps[steps.length - 1];
+          const actualRaw = Number(finalStep.value);
+          const decimals = calc.id === "specific-drilling" ? 3 : 2;
+          const tolerance = calc.id === "specific-drilling" ? 0.001 : 0.01;
+          const expected = Number(calc.example.expectedAnswer);
+          const ok = Number.isFinite(actualRaw) && Math.abs(actualRaw - expected) <= tolerance;
+
+          if (ok) {
+            passed += 1;
+            badge.textContent = "Pass";
+            badge.classList.add("is-pass");
+          } else {
+            failed += 1;
+            badge.textContent = "Fail";
+            badge.classList.add("is-fail");
+          }
+
+          detail.textContent =
+            "Inputs: " + JSON.stringify(calc.example.inputs) +
+            " | Expected: " + expected.toFixed(decimals) + (finalStep.unit || "") +
+            " | Actual: " + (Number.isFinite(actualRaw) ? actualRaw.toFixed(decimals) : String(finalStep.value)) +
+            (finalStep.unit || "") +
+            " | Diff: " + (Number.isFinite(actualRaw) ? Math.abs(actualRaw - expected).toFixed(4) : "n/a") +
+            " (tol ±" + tolerance.toFixed(decimals) + ")";
+        } catch (err) {
+          failed += 1;
+          badge.textContent = "Fail";
+          badge.classList.add("is-fail");
+          detail.textContent = "Error: " + (err && err.message ? err.message : String(err));
+        }
+
+        header.appendChild(nameEl);
+        header.appendChild(badge);
+        item.appendChild(header);
+        item.appendChild(detail);
+        listEl.appendChild(item);
+      });
+
+      const registeredCount = calculators.length;
+      coverageEl.textContent =
+        "Calculators registered: " + registeredCount + ". Tests run: " + testsRun + ".";
+      coverageEl.classList.add(registeredCount === testsRun ? "is-pass" : "is-fail");
+
+      summaryEl.textContent =
+        passed + " passed, " + failed + " failed (" + calculators.length + " total)";
+      summaryEl.classList.add(failed === 0 && calculators.length > 0 ? "is-pass" : "is-fail");
+    })();
+  </script>
+</body>
+</html>
